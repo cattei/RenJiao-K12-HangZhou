@@ -17,7 +17,7 @@
     history:   { name: '历史',       color: '#A78BFA', chip: '初中七至九年级 · 统编版',            demo: 'diagnose/?subject=history&grade=' + encodeURIComponent('七上') + '&demo=1', desc: '七年级上册历史' },
     geography: { name: '地理',       color: '#34B57A', chip: '初中七至八年级 · 人教版',            demo: 'diagnose/?subject=geography&grade=' + encodeURIComponent('七上') + '&demo=1', desc: '七年级上册地理' },
     biology:   { name: '生物',       color: '#8CC63F', chip: '初中七至八年级 · 人教版',            demo: 'diagnose/?subject=biology&grade=' + encodeURIComponent('七上') + '&demo=1', desc: '七年级上册生物' },
-    chemistry: { name: '化学',       color: '#EC4899', chip: '初中九年级 · 人教版',                 demo: 'diagnose/?subject=chemistry&grade=' + encodeURIComponent('九上') + '&demo=1', desc: '九年级上册化学' },
+    chemistry: { name: '化学',       color: '#EC4899', chip: '初中九年级 · 高中必修第一、二册和选择性必修第一、二、三册 · 人教版',                 demo: 'diagnose/?subject=chemistry&grade=' + encodeURIComponent('九上') + '&demo=1', desc: '九年级上册化学' },
     english:   { name: '英语',       color: '#6C7BF2', chip: '三年级到高中 · 英语',                 demo: 'diagnose/?subject=english&grade=' + encodeURIComponent('四上') + '&demo=1', desc: '四年级上册英语' },
     physics:   { name: '物理',       color: '#F5A623', chip: '初中八、九年级 · 高中必修与选择性必修', demo: 'diagnose/?subject=physics&grade=' + encodeURIComponent('八上') + '&demo=1', desc: '八年级上册物理' }
   };
@@ -284,7 +284,15 @@
     for (var g = from; g <= to; g++) {
       push(g <= 6 ? 'primary' : 'junior', g, CN[g] + '年级', gradeHref(g));
     }
-    if (wantPhysics) {
+    if (wantChemistry) {
+      /* 上游 2026-11-16：高中化学五册已录入，按数据存在与否生成高中入口（沿用本地 push 机制）。 */
+      [[10, '必修一'], [11, '必修二'], [12, '选必一'], [13, '选必二'], [14, '选必三']]
+        .forEach(function (pair) {
+          if (curTopics.some(function (topic) { return topic.grade === pair[0]; })) {
+            push('senior', pair[0], pair[1], gradeHref(pair[0]));
+          }
+        });
+    } else if (wantPhysics) {
       [[10, '必修一'], [11, '必修二'], [12, '必修三'], [13, '选必一'], [14, '选必二'], [15, '选必三']]
         .forEach(function (pair) { push('senior', pair[0], pair[1], gradeHref(pair[0])); });
     } else if (wantEnglish) {

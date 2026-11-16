@@ -1,4 +1,36 @@
 # 变更日志
+- 2026-11-16（上游周同步）：与 fork 来源 `xiaoyang111222/cn-math-taxonomy:main` 合并 18 个新提交，逐文件裁决 11 个冲突，并把上游新增 2 个页面按本地口径覆盖外链归属，保留全部杭州特色与统计端点口径。
+  - 起点：`HEAD = origin/main = 03cd3635abcacdd56d61bee0998fc129ec812ab8`；`git fetch` 后与 `origin/main` 为 `0/0`（无落后，未触发 stash / ff-only）。`upstream/main` 由 `1aa28f09d8cf2f82fe04606cf2c07a2edbd46b8a` 推进到 `402572c24d6a95df355718b5f17fe56d4b4bdc0d`，merge-base `1aa28f09...`，本地独有 11 个提交。用 `git merge --no-ff --no-commit upstream/main` 先把结果停在工作区，逐文件裁决并全量验收通过后才生成合并提交；未使用 GitHub 网页「Discard commits」，合并过程未 `reset --hard` 丢弃本地提交。
+  - 环境沿用：`.git/FETCH_HEAD` 是网络同步盘云端占位文件，继续用 `git fetch --no-write-fetch-head origin` / `git fetch --no-write-fetch-head upstream`。
+  - 上游 18 个提交的内容：① 按官方目录补建人教版高中化学必修第一 / 二册与选择性必修第一 / 二 / 三册（新 ID `cnk_h001` 起、课标 `chemistry_senior` / `cks-hs-2017`），对照 ICTR 2017 年版课标修订 64 条内容要求转述，为五册补 101 道原创内联示意图并修正 `cnk_h080_q4` 分子式下标；② 新增「学习好物」商品页（8 件京东商品）与首页入口、og 分享图及全站 OG / Twitter 元数据；③ 新增「错题本」页（诊断答错自动收集、查看 / 删除 / 打印练习页）；④ 一至三年级科学合并课按官方目录拆补（新 ID `cns_p261`–`cns_p269`，不删点）；⑤ 八上 / 九上英语待核点续核为「已核未见对应课业」；⑥ 配套 `docs/chemistry-hs-*-official-reader-*.md` 核验记录、`scripts/chem_hs_*.py` 生成器、`tests/test_wrongbook.js`、`.github/workflows/ci.yml`、SW 由 v19 迭代到 v27。
+  - 变更前后差异：上游改动 59 个文件；本次合并共 59 个文件（25 新增 / 34 修改，`+28108 / -567`）。数据 `3446 → 3557` 知识点（+111，其中新增高中化学 102 点）、`13931 → 14375` 题目（+444）、`4919 → 5132` 先修边（+213）、`791 → 855` 课标条目（+64）。`sw.js` 本地 `v19` / 上游 `v27`，按约定取 `max(19,27)+1 = v28`；SHELL 同时保留本地 `assets/hero-learning.webp` 与上游新增 `goods/`、`wrongbook/`、`assets/wrongbook.js` 等脚本。
+  - 冲突裁决（11 个，逐文件融合、未二选一）：
+    - `index.html`（4 块）：保留本地「孙开元学习记录」title / description / favicon、十科 Bento 视觉、hero Bento、本地「关于」与「开始诊断」CTA；纳入上游新增的 OG / Twitter 分享卡元数据（归属改到本仓库、站点名与文案改本地、不写死数字快照）、「错题本」「学习好物」导航与 hero 按钮；化学卡片范围文案补高中五册。上游旧版三步 / 四卡 / 盲区段落丢弃——本地首页后半部分已有等价 DOM；上游指向 `pansgo.com` 的「资源搜索」导流入口不纳入（与 2026-11-11 外链归属定案冲突）。
+    - `assets/home.js`（2 块）：保留本地 `setText` / `fail`、十科实时统计、`fetchJsonWithRetry`、题库失败降级、学段筛选、初中语文 / 道法年级入口；丢弃上游旧版按学科改 DOM 的 if/else 链。纳入上游新增的高中化学五册年级入口，改用本地 `push('senior', …)` 机制并按 `curTopics` 实时数据判断存在性（避免空卡）；`SUBJECTS.chemistry.chip` 同步上游最新册次文案。
+    - `README.md`（2 块）：保留杭州 K12 定位、政策对齐表、未核实边界、「材料是活数据源，README 不写死快照」口径与 fork 声明；对齐段落取上游最新版（含高中化学五册、初中语文七至九年级、无高中语文），仓库名改回 `RenJiao-K12-HangZhou`；首页说明纳入上游高中化学册次描述。
+    - `sw.js`：版本取 `max(19,27)+1 = v28`（见上）。
+    - `explore/index.html`、`diagnose/index.html`、`children/index.html`、`children/history.html`：保留本地 title、品牌与「关于」本仓库；纳入上游「错题本」「学习好物」导航与本地化 OG 元数据。
+    - `explore/app.js`：化学标题由「初中化学」改为上游「化学」（高中已录入），默认标题保持「孙开元学习记录」。
+    - `docs/english-pending-classification-20261112.md` + `scripts/enj_pending.py`：正文取上游续核结论，按本地格式口径去掉 EOF 空行，并同步把 `render_doc()` 末尾改为单个换行，保证 `tests/test_enj_pending.py` 的「文档 == 生成器输出」断言通过。
+  - 上游新增页本地化覆盖（无冲突但违反本地口径）：`goods/index.html` 与 `wrongbook/index.html` 自带的 `https://test.pansgo.com/?from=math-top`「儿童智商测试」引流卡片改为与全站一致的静态横幅；上游仓库的「关于」「提交 Issue」「源码」链接、title 与 `brand-name`、`og:url` / `og:image` / `twitter:image`（原指向 `math.pansgo.com`）全部改到本仓库（`og:image` 用本仓库 raw 图片），商品页与错题本功能本身照单纳入。首页 / 子页 OG 归属同样统一到 `https://github.com/cattei/RenJiao-K12-HangZhou`。
+  - 外链归属与统计端点复核（2026-11-11 定案）：`assets/stats-config.js` 的 `endpoint` 保持空串 `''`（浏览器实测 `window.CNM_STATS.endpoint === ''`）；诊断页 `ISSUE_NEW_URL`、结果页 `iq-line`、分享图 `SHARE_URL` 与「扫码查看项目源码」文案、PWA 引导图两处水印、页脚「源码」全部指向本仓库；`tests/test_report_link.js` 与 `scripts/screenshot.js` 期望值一致。全站 HTML / JS / CSS 扫描已无 `xiaoyang111222`、`math.pansgo.com`、`pansgo.com`、`workers.dev`、`test.pansgo.com` 的实际使用；103 个页面请求中无第三方端点。README / CHANGELOG / `scripts/deploy-cf.sh` / `docs/feedback-*` 中明确标注「上游」的演示链接、Pages 项目名与历史记录按合规要求保留。**上游合规信息全部保留**：CC BY-NC 4.0 许可、原作者署名与商用授权联系方式、`.github/ISSUE_TEMPLATE/config.yml` 的 `contact_links`、标注「上游」的 Pages 备份与演示链接、fork 来源与 `upstream` 远端说明、`docs/feedback-*` 历史记录。
+  - 保留的本地特色：站点命名「孙开元学习记录」、`index.html` 十科 Bento 视觉、`assets/site.css` 与各子页 CSS 末尾视觉覆盖层、`assets/home.js` 十科实时统计 / 十科卡片 / 学段筛选 / 加载重试 / 题库降级 / 初中语文道法年级入口、README 的杭州 K12 定位与活数据源口径、`docs/hangzhou-alignment.md` 与 `scripts/align_hangzhou.py`、数学四上 `cnm_p106` / `cnm_p107` / `cnm_p131` 的保留标注与 `cnm_130` / `cnm_192` 的 2 处课标映射、`.gitignore` 的 `参考/` 与 `align-report.md/.json` 规则、全站关于 / Issue / 仓库链接指向本仓库。
+  - 验收：`scripts/validate.py` 常规与 `STRICT_STANDARDS=1` 严格模式均 `VALIDATION PASSED`；`node tests/test_report_link.js` 通过；11 个改动 / 新增 JS 逐个 `node --check` 通过；`git diff --check` 与 `git diff --cached --check` 零错误；115 个 JSON 全量解析通过；3 处保留标注与 2 处课标映射仍在。补跑 `test_enj_pending`(7)、`test_jmor_safety`、`check_figures`(605 道题带图、无外网引用)、`test_wrongbook`(12)、`test_ci_workflow`(17)、`test_engine`(108)、`test_blindspots`(8)、`test_children`(38)、`test_question_ids`(4)、`test_stem_compat`(5) 全部通过。Edge + Playwright 静态服务 8799（`--noproxy '*'` / `--no-proxy-server`）**25/25 浏览器断言通过**：四卡实时统计与 `data/*.json` 一致（3557 / 5132 / 14375 / 855）、十科卡片 10 张、语文态初中七至九年级入口、道法态九年级 21 点无空卡、`#side-collapse` 存在、品牌标题、390px 无横向溢出、无 JS 异常、无第三方端点请求、页脚源码与分享图二维码指向本仓库、新增 goods / wrongbook 两页本地化生效。
+  - 格式：清理上游新增 `scripts/chem_hs_std.py` 的 EOF 空行（保持 CRLF），满足 `git diff --check`。
+  - 已知不兼容（非本次引入，沿用合并前 `HEAD` 基线结论）：`tests/test_home.js`、`tests/test_jmor_frontend.js` 针对上游版首页 DOM / 标题 / 单学科计数，与本地十科 Bento 结构性不兼容；`tests/test_pages_script_cache.js` 为 Linux 专用（硬编码 `/usr/bin:/bin` PATH）。本次未为迎合这些断言改动本地视觉结构，也未跳过校验强推。
+  - 备份：`_bak_code_周同步_20261116/`（工作区根目录）：`00-起始状态.txt`、`git-diff.patch` / `git-diff-cached.patch`（同步前均为空）、并行会话文件 `docs/hangzhou-alignment(1).md` 副本、`conflict_state/`（13 个文件裁决前快照）、`resolve_conflicts.py`（裁决脚本）、`browser_assertions.py` 与 `_browser_assertions.txt`（25 条断言明细）。并行会话的未跟踪文件 `docs/hangzhou-alignment(1).md` 全程未改动、未 stash、未加入提交。
+  - 回滚（在 `code/` 目录执行；同步前 `origin/main` 基线为 `03cd3635abcacdd56d61bee0998fc129ec812ab8`）：
+    ```bash
+    # A. 撤销本次合并提交，保留历史（推荐；执行前确认 HEAD 为本次合并提交）
+    git revert -m 1 $(git rev-parse HEAD) && git push origin main
+    # B. 只读核对同步前基线差异
+    git diff 03cd3635abcacdd56d61bee0998fc129ec812ab8 HEAD --stat
+    # C. 完全回到同步前快照（仅灾难恢复：确认期间无他人新提交、且已备份在制品时使用）
+    git reset --hard 03cd3635abcacdd56d61bee0998fc129ec812ab8 && git push --force-with-lease origin main
+    # D. 用备份恢复并行会话在制品
+    cp -p "_bak_code_周同步_20261116/hangzhou-alignment(1).md" "docs/hangzhou-alignment(1).md"
+    ```
+
 - 2026-11-12（上游周同步）：与 fork 来源 `xiaoyang111222/cn-math-taxonomy:main` 合并 11 个新提交，逐文件裁决 2 个冲突，保留全部杭州特色与外链归属口径。
   - 起点：`HEAD = origin/main = 3db1621d76078e49d444ee0aa44c4aec3b316241`；`git fetch` 后与 `origin/main` 为 `0/0`（无落后，未触发 stash / ff-only）。`upstream/main` 由 `f3793211de6072e2a8de926c22b909176dc72701` 推进到 `1aa28f09d8cf2f82fe04606cf2c07a2edbd46b8a`，merge-base `f3793211...`，本地独有 10 个提交。用 `git merge --no-ff upstream/main`，未使用 GitHub 网页「Discard commits」，未 `reset --hard` 丢弃本地提交。
   - 环境注意：本机 `.git/FETCH_HEAD` 是网络同步盘的 `ReparsePoint` 云端占位文件，直接 `git fetch` 报 `cannot open '.git/FETCH_HEAD': Permission denied`（ACL 有写权限，是占位文件写入被拒）。改用 `git fetch --no-write-fetch-head origin` / `git fetch --no-write-fetch-head upstream`，远端引用正常更新、无需触碰 FETCH_HEAD。后续周同步沿用该写法。
@@ -122,6 +154,46 @@
   - README：新增「项目定位：面向杭州 K12 的同步学习材料与教学内容」，列出仓库内可查证的 2025 修订课标、2026 秋新教材目录、2026 春 PEP 四下、新增学科等对齐记录；同时如实标注边界——仓库里没有杭州市 2026 年招生 / 教学进度 / 教材选用政策文件，未逐校核对杭州各区实际版本与进度，`杭州人教版小学/`（7 学科、12648 个文件、含 2022 课标修订版 / 旧课标版版本清单）与 `K12小学初中高中全套教材电子课本/`（含 56 份杭州各区试卷）均在仓库外、尚未与图谱知识点建立逐条对应。
   - 验收：`node --check`、CSS 括号、JSON 解析通过；Playwright + Edge 真实浏览器 36 项断言全部通过（十科切换、十科合计与十科卡片数字、年级 6/3/5 分组、学段筛选、本机盲区、物理 / 化学 / 科学三态、三个子页面、390px 移动端无横向溢出、无 JS 异常）；桌面首屏、物理态、手机首屏与十科 Bento 区截图复核无溢出重叠。
   - 回滚（在 `code/` 目录执行）：`git checkout -- index.html assets/site.css assets/home.js sw.js manifest.webmanifest package.json README.md CHANGELOG.md explore/index.html diagnose/index.html children/index.html children/history.html && rm -f assets/hero-learning.webp`；或用备份覆盖 `cp -r "../_bak_code_视觉改版v1_20261105/." ./`。注意：本条改动前的线上基线是 `972f9bb`，回滚只能回到该提交；2026-11-04 的视觉 v1 保留在备份目录与 stash 中。
+
+## 2026-11-14（高中化学：对照 ICTR 2017 年版 PDF 核课标页码）
+
+- 2026-11-14：64 条 `cks-hs-2017` 的 `page_or_ref` 改为可引用来源页。依据是教育部课程教材研究所公开的《普通高中化学课程标准（2017年版）》人民教育出版社 2018 年 1 月第 1 版第 1 次印刷 PDF（ISBN 978-7-107-31841-2，sha256 `6a4758b769bff411baa8f7c68380bb29b78956fc1146e8cf033f60b744e3b35c`）。正文印刷页 = 该 PDF 页码 − 10。条目仍是公开转述，`verbatim` 保持 false，不是 2020 修订，也未冒称已核对教育部通知附件「以此为准2018年8月15日」电子稿。教育部教材〔2020〕3号称化学等其它学科修订仅涉及前言；与 ICTR 2020 年修订 PDF 比对，课程内容【内容要求】去空白后一致。主题代码仍按教材分册组织，不是课标原主题编号/名称。修正 16 条与课标明显不符的转述。id、domain 中文名和主题代码未改。未覆盖选修课程，选必二官方主题 3 仍无专条。B1.EX.02、B1.EX.03、B1.IN.01、B1.IN.03、B1.ST.02、B1.ST.05 还吸收了同主题学业要求。知识点、题目、先修和其他学科未改。因课标数据更新，`sw.js` 由 v25 改为 v26。仅本地修订，未推送、未部署。
+
+## 2026-11-13（高中化学：五册补原创示意图）
+
+- 2026-11-13：为高中化学必修一、必修二、选必一、选必二、选必三里适合看结构、装置、曲线或电极的题补原创内联 SVG 示意图。共 61 题：必修一 11、必修二 10、选必一 17、选必二 10、选必三 13。图由 `scripts/chem_hs_figs.py` 按题号和题干指纹生成，`scripts/chem_hs_build.py` 编译时写入 `figure`。图内注明「示意图，非比例」，只用 currentColor。不是课标逐页核验，没有抄教材插图，也没有给全部 408 题配图。知识点 ID、名称、chapter、grade、semester、先修边、课标条目，以及原题题干、选项、答案、verify、explanation 未改。初中化学和其他学科未改。因题目数据更新，`sw.js` 由 v24 改为 v25。仅本地提交，未推送、未部署。
+
+## 2026-11-13（高中化学：按官方目录补建选择性必修第三册）
+
+- 2026-11-13：按国家中小学智慧教育平台官方阅读器印刷目录，补建人教版高中化学选择性必修第三册《有机化学基础》（封面写作「选择性必修3」）。新 ID `cnk_h079`–`cnk_h102`，24 个知识点、96 题。课标对象仍是 `chemistry_senior`，标题为「普通高中化学课程标准（2017年版）」，保留已有 B1 12 条、B2 14 条、S1 15 条、S2 11 条的 id 与转述正文，并新增 S3 必要条目 12 条。contentId `c561d8ee-7c06-4cb1-9a4d-e34036f02d53`，ISBN `978-7-107-34604-0`。版权页未见版次、印次或出版年月。封面与后记均未印「2020年修订」，不写成 2020 修订本。化学 grade 14 在页面上写成选必三（选择性必修第三册），不写成十四年级。必修第一册 `cnk_h001`–`cnk_h019`、76 题及原 44 条先修边未改。必修第二册 `cnk_h020`–`cnk_h041`、88 题及原 53 条先修边未改。选择性必修第一册 `cnk_h042`–`cnk_h064`、92 题及原 44 条先修边未改。选择性必修第二册 `cnk_h065`–`cnk_h078`、56 题及原 22 条先修边未改。初中化学 `cnk_j001`–`cnk_j045`、180 题、`cks-2022` 和 `chemistry` 对象未改。因主数据与前端脚本更新，`sw.js` 由 v23 改为 v24。详见 `docs/chemistry-hs-s3-official-reader-20261113.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-13（高中化学：按官方目录补建选择性必修第二册）
+
+- 2026-11-13：按国家中小学智慧教育平台官方阅读器印刷目录，补建人教版高中化学选择性必修第二册《物质结构与性质》（封面写作「选择性必修2」）。新 ID `cnk_h065`–`cnk_h078`，14 个知识点、56 题。课标对象仍是 `chemistry_senior`，标题为「普通高中化学课程标准（2017年版）」，保留已有 B1 12 条、B2 14 条、S1 15 条的 id 与转述正文，并新增 S2 必要条目 11 条。contentId `b82cefe7-d631-4bde-baf9-352ca033cba4`，ISBN `978-7-107-34603-3`。版权页未见版次、印次或出版年月。封面与后记均未印「2020年修订」，不写成 2020 修订本。化学 grade 13 在页面上写成选必二（选择性必修第二册），不写成十三年级。必修第一册 `cnk_h001`–`cnk_h019`、76 题及原 44 条先修边未改。必修第二册 `cnk_h020`–`cnk_h041`、88 题及原 53 条先修边未改。选择性必修第一册 `cnk_h042`–`cnk_h064`、92 题及原 44 条先修边未改。初中化学 `cnk_j001`–`cnk_j045`、180 题、`cks-2022` 和 `chemistry` 对象未改。因主数据与前端脚本更新，`sw.js` 由 v22 改为 v23。详见 `docs/chemistry-hs-s2-official-reader-20261113.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-13（高中化学：按官方目录补建选择性必修第一册）
+
+- 2026-11-13：按国家中小学智慧教育平台官方阅读器印刷目录，补建人教版高中化学选择性必修第一册《化学反应原理》（封面写作「选择性必修1」）。新 ID `cnk_h042`–`cnk_h064`，23 个知识点、92 题。课标对象仍是 `chemistry_senior`，标题为「普通高中化学课程标准（2017年版）」，保留已有 B1 12 条、B2 14 条的 id 与转述正文，并新增 S1 必要条目 15 条。contentId `3502fe81-b23e-4f68-aa3d-7921e7932ec9`，ISBN `978-7-107-34602-6`。版权页未见版次、印次或出版年月。封面与后记均未印「2020年修订」，不写成 2020 修订本。化学 grade 12 在页面上写成选必一（选择性必修第一册），不写成必修三。必修第一册 `cnk_h001`–`cnk_h019`、76 题及原 44 条先修边未改。必修第二册 `cnk_h020`–`cnk_h041`、88 题及原 53 条先修边未改。初中化学 `cnk_j001`–`cnk_j045`、180 题、`cks-2022` 和 `chemistry` 对象未改。因主数据与前端脚本更新，`sw.js` 由 v21 改为 v22。详见 `docs/chemistry-hs-s1-official-reader-20261113.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-13（高中化学：按官方目录补建必修第二册）
+
+- 2026-11-13：按国家中小学智慧教育平台官方阅读器印刷目录，补建人教版高中化学必修第二册。新 ID `cnk_h020`–`cnk_h041`，22 个知识点、88 题。课标对象仍是 `chemistry_senior`，标题为「普通高中化学课程标准（2017年版）」，保留已有 B1 条目 12 条，并新增 B2 必要条目。contentId `07f7d663-a867-4eb6-ad39-03b55dbd4a65`，ISBN `978-7-107-33575-4`。版权页未见版次、印次或出版年月。封面与后记均未印「2020年修订」，不写成 2020 修订本。第一册 `cnk_h001`–`cnk_h019`、76 题及原 44 条先修边未改。初中化学 `cnk_j001`–`cnk_j045`、180 题、`cks-2022` 和 `chemistry` 对象未改。因主数据与前端脚本更新，`sw.js` 由 v20 改为 v21。详见 `docs/chemistry-hs-b2-official-reader-20261113.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-12（高中化学：按官方目录补建必修第一册）
+
+- 2026-11-12：按国家中小学智慧教育平台官方阅读器印刷目录，补建人教版高中化学必修第一册。新 ID `cnk_h001`–`cnk_h019`，19 个知识点、76 题。课标对象 `chemistry_senior`，标题为「普通高中化学课程标准（2017年版）」，条目 `cks-hs-2017` 12 条。contentId `5cd19072-e40d-4a73-8580-7b7ada5d4005`，ISBN `978-7-107-33574-7`。版权页未见版次、印次。封面与后记均未印「2020年修订」，不写成 2020 修订本。初中化学 `cnk_j001`–`cnk_j045`、180 题、`cks-2022` 和 `chemistry` 对象未改。`scripts/chem_build.py` 改为只清除 `cnk_j` 与 `cks-2022`。高中由 `scripts/chem_hs_build.py` 单独编译。因主数据与前端脚本更新，`sw.js` 由 v19 改为 v20。详见 `docs/chemistry-hs-b1-official-reader-20261112.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-12（小学科学：按官方目录拆补一至三年级合并课）
+
+- 2026-11-12：按国家中小学智慧教育平台官方阅读器印刷目录，拆补教科版科学一至三年级遗留合并课。不删点。`cns_p001`–`cns_p260` 不改号。新 ID `cns_p261`–`cns_p269`：天气的影响、相同时间比快慢、测试“过山车”、制作小磁针、设计指南针、用指南针“寻宝”、蚕变了新模样、茧中钻出了蚕蛾、我们来造“环形山”。`cns_p066` 改为天气预报，`cns_p079` 改为相同距离比快慢，`cns_p081` 改为设计和制作“过山车”，`cns_p086` 改为制作指南针，`cns_p089` 改为迎接蚕宝宝的到来，`cns_p090` 改为幼蚕在生长，`cns_p091` 改为昆虫的一生，`cns_p095` 改为地球的卫星。`cns_p015` 保护我们的感官、`cns_p045` 记录天气日历保留，并移出册与册之间的官方课序链。一上、二上仍为 15 点；三上、三下各 24 点；科学知识点 269，每点 4 题。一上版权页已见 ISBN 978-7-5191-3978-0。二上、三上版权页未见可辨认书号（阅读器文件参数不是版权页原文）。三下 ISBN 978-7-5191-4796-9 未从版权页或封面确认。未把页码写入题目或知识点，未设 `verbatim: true`，未把单元小结、科学阅读建成知识点。因主数据新增知识点与题目，`sw.js` 由 v18 改为 v19。详见 `docs/science-issue42-verification-20261110.md`。仅本地提交，未推送、未部署。
+
+## 2026-11-12（初中英语：九上 33 个待核点改为已核未见课业）
+
+- 2026-11-12：按官方阅读器正文续核，把九年级上册 `cne_j191`、`cne_j194`、`cne_j195`、`cne_j196`、`cne_j198`、`cne_j199`、`cne_j207`、`cne_j212`、`cne_j213`、`cne_j214`、`cne_j215`、`cne_j216`、`cne_j217`、`cne_j218`、`cne_j219`、`cne_j228`、`cne_j229`、`cne_j230`、`cne_j231`、`cne_j232`、`cne_j233`、`cne_j234`、`cne_j235`、`cne_j236`、`cne_j237`、`cne_j238`、`cne_j239`、`cne_j240`、`cne_j241`、`cne_j242`、`cne_j243`、`cne_j244`、`cne_j245` 的 `catalog_status` 从 `evidence_insufficient` 改为 `body_checked_no_lesson`。章节仍是「九年级上册 待核」。检查范围是第1–8单元正文印刷页 1–80（书页 5、22、35、46 用既有旧图，其余用 2026-11-12 新图）、Reading Plus（含 83、85、88、91、93）、听力原文 94–103、语法附录 104–106。词表附录未纳入。在已核范围内未见可改挂课业，不改挂。书页 15 的 It is adj. (for/of sb) to do 不是 remember doing / to do，不改挂 `cne_j242`（该课已挂 `cne_j253`）；书页 49 发明介绍写作不是读材料产地介绍；书页 99 产品听力不是阅读任务；书页 9 Changes in My Life 不是毕业回忆。65 个待核点仍在，全部是 `body_checked_no_lesson`，`evidence_insufficient` 为 0（七上 4/0、七下 1/0、八上 12/0、八下 11/0、九上 37/0）。原先已是第一类的 32 点分类取值未改。`cne_j180` 仍写明教材已教、单元归属未定，不改挂第7或第8单元，也不写成书里没教。点名、题目、先修、学期、unit 90 和章节字符串未改。前台仍只显示「待核」。只改已有 `catalog_status` / `catalog_note` 的取值，SHELL/DATA 列表和数据结构未变，`sw.js` 仍为 v18。详见 `docs/english-pending-classification-20261112.md`。仅本地变更，未推送、未部署。
+
+## 2026-11-12（初中英语：八上 10 个待核点改为已核未见课业）
+
+- 2026-11-12：按官方阅读器正文续核，把八年级上册 `cne_j113`、`cne_j115`、`cne_j116`、`cne_j117`、`cne_j119`、`cne_j120`、`cne_j133`、`cne_j135`、`cne_j138`、`cne_j141` 的 `catalog_status` 从 `evidence_insufficient` 改为 `body_checked_no_lesson`。章节仍是「八年级上册 待核」。城镇设施、最好的地方、影院介绍、电视节目、节目选择、聚会活动、接受或拒绝邀请、建议用词和聚会建议的近义句、偶发句不改挂。65 个待核点仍在：已核未见课业 32（七上 4、七下 1、八上 12、八下 11、九上 4），证据不足 33（全在九上）。原先已是第一类的 22 点分类取值未改，九上 33 个证据不足点未改。点名、题目、先修、学期、unit 90 和章节字符串未改。前台仍只显示「待核」。只改已有 `catalog_status` / `catalog_note` 的取值，SHELL/DATA 列表和数据结构未变，`sw.js` 仍为 v18。详见 `docs/english-pending-classification-20261112.md`。仅本地变更，未推送、未部署。
 
 ## 2026-11-12（初中英语：65 个待核点分成两类）
 
