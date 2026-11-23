@@ -1,4 +1,30 @@
 # 变更日志
+- 2026-11-23（上游周同步）：与 fork 来源 `xiaoyang111222/cn-math-taxonomy:main` 合并 28 个新提交，逐文件裁决 6 个冲突，纳入上游高中语文/物理/地理/生物/历史数据、知识点静态页、期末补漏与账号功能，保留全部杭州特色与外链归属口径。
+  - 起点：同步前 `HEAD = origin/main = 602c7ac48f75de40671267a44100e2a5135d2646`（fetch 后 behind=0，未触发 stash/ff-only）。`upstream/main` 由 `402572c24d6a95df355718b5f17fe56d4b4bdc0d` 推进到 `12b4a48974bc0d653726955bc10d720ee80a73b5`，merge-base `402572c24...`，本地独有 12 个提交。用 `git merge --no-ff --no-commit upstream/main` 停在工作区逐文件裁决，全量验收通过后才生成合并提交；未用 GitHub 网页「Discard commits」，未 `reset --hard` 丢弃本地提交。
+  - **重要环境事实**：本次执行前 `code/` 工作区为空（无 `.git`、无在制品），系网络同步盘该目录被清空/未落地，已从 `origin` 克隆恢复；同步前无未提交改动可备份（`git diff` 为空）。并行会话视觉改动本次未出现（起始状态即干净 HEAD）。
+  - 上游 28 个提交内容：① 新增知识点独立静态页 `kp/`（生成器按 topics 生成全部知识点页 + 学科索引 + sitemap/robots）；② 道德与法治补 205 条 soft 先修边、按课文重出全部 636 题、同步 135 个知识点诊断字段；③ 期末 7 天补漏计划 `finals/`（7 天计划、打卡、第 7 天复测）；④ 题库按学科拆分 `data/questions/<学科>.json` + 轻量索引 `data/questions/index.json`；⑤ 补齐高中语文（统编必修上下 + 选必上中下）与先修边；⑥ 薄弱科目补强地理/生物/历史高中段与历史先修边；⑦ 高中物理课标 108 条、地理/生物/历史课标 97 条核对（补印刷页码 + 文字修订 + 构建脚本同步）；⑧ 诊断按学习进度出题（上学期不测本年级下册）、会话滚动 30 天；⑨ 账号（邮箱验证码）与档案/错题云同步地基 `assets/account.js` + `assets/sync.js` + `api/` Worker，免费灰度；⑩ 学习好物商品点击统计代码；⑪ 首页改版（首屏诊断、数字条现算全站、学科胶囊）；⑫ SW 由 v27 迭代到 v36。
+  - 变更前后差异：本次合并 133 个文件（`+106072 / -6794`）。数据 `3557 → 4068` 知识点（+511）、`5132 → 6429` 先修边（+1297）、`14375 → 16419` 题目（+2044）、`855 → 972` 课标条目（+117）。`sw.js` 本地 v28 / 上游 v36，按约定取 `max(28,36)+1 = v37`；SHELL 同时保留本地 `assets/hero-learning.webp` 与上游新增 `finals/`、`assets/account.js`、`assets/sync.js`，DATA 保留本地全量 `data/questions.json`（首页十科统计依赖）并纳入上游 `data/questions/index.json` + `math.json`。
+  - 冲突裁决（6 个，逐文件融合、未二选一）：
+    - `index.html`（3 块）：以本地十科 Bento 视觉为骨架；保留「孙开元学习记录」title/description/favicon/OG 归属、十科卡片、hero、本机盲区、年级入口、页脚源码；纳入上游 `kp/` 知识点索引与 `finals/` 期末补漏导航、`cnm-nudge-slot` 登录提示插槽、`account.js`/`sync.js` 脚本引用。丢弃上游首屏诊断改版、胶囊学科、`test.pansgo.com` 智商测试横幅、`pansgo.com` 资源搜索、上游仓库「关于」链接（与 2026-11-11 外链归属定案冲突）。
+    - `assets/home.js`（5 块）：保留本地十科实时统计、`fetchJsonWithRetry`、题库失败降级、学段筛选、初中语文/道法年级入口、`data/questions.json` 全量题数；纳入上游高中语文/历史/地理/生物五册入口（grade 10-14，按 `curTopics` 数据存在判断，沿用本地 push 机制避免空卡）。丢弃上游按单学科改 DOM 的 if/else 链与只读 `index.json` 的首屏逻辑（与本地十科卡片统计口径不符）。
+    - `README.md`（3 块）：保留杭州 K12 定位、政策对齐表、未核实边界、「材料是活数据源，README 不写死快照」口径、fork 声明与全部上游合规信息（CC BY-NC 4.0、原作者署名与商用授权联系方式、标注「上游」的 Pages 备份/演示链接）；上游学科覆盖描述本地已更全（含高中语文 7 处），未回退。
+    - `sw.js`：版本 `max(28,36)+1 = v37`；SHELL/DATA 按上融合。
+    - `explore/app.js`：保留本地「孙开元学习记录」品牌口径与初中历史/地理/生物标题；统一上游新增知识点索引入口。
+    - `explore/index.html`：保留本地「关于」指向本仓库；纳入上游 `../kp/` 知识点索引导航。
+  - 上游新增页本地化覆盖（无冲突但违反本地口径）：`finals/index.html` 的 `test.pansgo.com` 智商测试横幅改为静态课标横幅、品牌名改「孙开元学习记录」、title/OG/「关于」/「提交 Issue」/「源码」全部指向 `cattei/RenJiao-K12-HangZhou`，并补 `og:url`/`og:image`/Twitter 元数据。账号 API 端点 `api.math.pansgo.com` 属上游账号功能的服务端依赖（非访问统计端点、非被禁的 workers.dev/test.pansgo.com），不登录不发起请求，按「照单纳入功能增量」保留原样；浏览器实测确认页面不向第三方端点发请求。
+  - 外链归属与统计端点复核（2026-11-11 定案）：`assets/stats-config.js` 的 `endpoint` 保持空串 `''`（浏览器实测 `window.CNM_STATS.endpoint === ''`）；诊断页 `ISSUE_NEW_URL`、结果页 `iq-line`、分享图 `SHARE_URL` 与「扫码查看项目源码」文案、页脚「源码」全部指向本仓库；`tests/test_report_link.js` 与 `scripts/screenshot.js` 期望值一致。全站 HTML/JS/CSS 扫描无 `xiaoyang111222`、`pansgo.com`、`workers.dev`、`test.pansgo.com` 的实际使用（`api/` 后端与 `tests/` 测试夹具中的上游合规标注除外）。**上游合规信息全部保留**：CC BY-NC 4.0 许可、原作者署名与商用授权联系方式、`.github/ISSUE_TEMPLATE/config.yml` 的 contact_links、标注「上游」的 Pages 备份与演示链接、fork 来源与 `upstream` 远端说明、`docs/feedback-*` 历史记录。
+  - 保留的本地特色：站点命名「孙开元学习记录」、`index.html` 十科 Bento 视觉、`assets/site.css` 与各子页 CSS 末尾视觉覆盖层、`assets/home.js` 十科实时统计/十科卡片/学段筛选/加载重试/题库降级/初中语文道法年级入口、README 杭州 K12 定位与活数据源口径、`docs/hangzhou-alignment.md` 与 `scripts/align_hangzhou.py`、数学四上 `cnm_p106`/`cnm_p107`/`cnm_p131` 的杭州教材比对暂留标注与 `cnm_130`/`cnm_192` 的 2 处课标映射、`.gitignore` 的 `参考/` 与 `align-report.md/.json` 规则、全站关于/Issue/仓库链接指向本仓库。
+  - 验收：`scripts/validate.py` 常规与 `STRICT_STANDARDS=1` 严格模式均 `VALIDATION PASSED`；`node tests/test_report_link.js` 通过；改动 JS（`home.js`/`account.js`/`sync.js`/`explore/app.js`/`sw.js`/`finals/finals.js`）逐个 `node --check` 通过；`git diff --cached --check` 零错误（清理了上游 `api/wrangler.toml` 的 EOF 空行与 `docs/chinese-hs-catalog-20261120.md` 的行尾空格）；110 个 JSON 全量解析通过；3 处保留标注与 2 处课标映射仍在。Edge + Playwright（C:/env Python，端口 8799，`--noproxy '*'`/`--no-proxy-server`）**16/16 浏览器断言通过**：四卡实时统计与 `data/*.json` 一致（4068/6429/16419/972）、十科卡片 10 张、品牌标题、页脚源码指向本仓库、390px 无横向溢出、语文态初中七至九年级 + 高中五册入口、道法态九年级 21 点无空卡、`#side-collapse` 存在、分享图二维码指向本仓库、无 JS 异常、无第三方端点请求。
+  - 备份：`_bak_code_周同步_20261123/`（工作区根目录）：`00-起始状态.txt`、`git-diff.patch` / `git-diff-cached.patch`（同步前均为空）、`conflict_state/`（6 个冲突文件 base/ours/theirs 三版本快照）、`resolve_conflicts.py`（裁决脚本）、`browser_assertions.py` 与 `_browser_assertions.txt`（16 条断言明细）。该备份目录未加入提交（未跟踪）。
+  - 回滚（在 `code/` 目录执行；同步前 `origin/main` 基线为 `602c7ac48f75de40671267a44100e2a5135d2646`）：
+    ```bash
+    # A. 撤销本次合并提交，保留历史（推荐；执行前确认 HEAD 为本次合并提交）
+    git revert -m 1 $(git rev-parse HEAD) && git push origin main
+    # B. 只读核对同步前基线差异
+    git diff 602c7ac48f75de40671267a44100e2a5135d2646 HEAD --stat
+    # C. 完全回到同步前快照（仅灾难恢复：确认期间无他人新提交、且已备份在制品时使用）
+    git reset --hard 602c7ac48f75de40671267a44100e2a5135d2646 && git push --force-with-lease origin main
+    ```
 - 2026-11-16（上游周同步）：与 fork 来源 `xiaoyang111222/cn-math-taxonomy:main` 合并 18 个新提交，逐文件裁决 11 个冲突，并把上游新增 2 个页面按本地口径覆盖外链归属，保留全部杭州特色与统计端点口径。
   - 起点：`HEAD = origin/main = 03cd3635abcacdd56d61bee0998fc129ec812ab8`；`git fetch` 后与 `origin/main` 为 `0/0`（无落后，未触发 stash / ff-only）。`upstream/main` 由 `1aa28f09d8cf2f82fe04606cf2c07a2edbd46b8a` 推进到 `402572c24d6a95df355718b5f17fe56d4b4bdc0d`，merge-base `1aa28f09...`，本地独有 11 个提交。用 `git merge --no-ff --no-commit upstream/main` 先把结果停在工作区，逐文件裁决并全量验收通过后才生成合并提交；未使用 GitHub 网页「Discard commits」，合并过程未 `reset --hard` 丢弃本地提交。
   - 环境沿用：`.git/FETCH_HEAD` 是网络同步盘云端占位文件，继续用 `git fetch --no-write-fetch-head origin` / `git fetch --no-write-fetch-head upstream`。
@@ -154,6 +180,67 @@
   - README：新增「项目定位：面向杭州 K12 的同步学习材料与教学内容」，列出仓库内可查证的 2025 修订课标、2026 秋新教材目录、2026 春 PEP 四下、新增学科等对齐记录；同时如实标注边界——仓库里没有杭州市 2026 年招生 / 教学进度 / 教材选用政策文件，未逐校核对杭州各区实际版本与进度，`杭州人教版小学/`（7 学科、12648 个文件、含 2022 课标修订版 / 旧课标版版本清单）与 `K12小学初中高中全套教材电子课本/`（含 56 份杭州各区试卷）均在仓库外、尚未与图谱知识点建立逐条对应。
   - 验收：`node --check`、CSS 括号、JSON 解析通过；Playwright + Edge 真实浏览器 36 项断言全部通过（十科切换、十科合计与十科卡片数字、年级 6/3/5 分组、学段筛选、本机盲区、物理 / 化学 / 科学三态、三个子页面、390px 移动端无横向溢出、无 JS 异常）；桌面首屏、物理态、手机首屏与十科 Bento 区截图复核无溢出重叠。
   - 回滚（在 `code/` 目录执行）：`git checkout -- index.html assets/site.css assets/home.js sw.js manifest.webmanifest package.json README.md CHANGELOG.md explore/index.html diagnose/index.html children/index.html children/history.html && rm -f assets/hero-learning.webp`；或用备份覆盖 `cp -r "../_bak_code_视觉改版v1_20261105/." ./`。注意：本条改动前的线上基线是 `972f9bb`，回滚只能回到该提交；2026-11-04 的视觉 v1 保留在备份目录与 stash 中。
+
+## 2026-11-22（登录体验：显眼入口、提示条、价值时刻小卡、会话滚动续期）
+
+- 页头账号入口（首页、诊断、档案、错题本、期末补漏）改成实心主色胶囊，字号比导航大一档，旁带小字「登录后换手机不丢」；已登录时胶囊显示邮箱，旁边是同步状态（已同步 · N 分钟前 / 同步中 / 同步未成功）。
+- 首页顶部加一条可关闭的轻提示条（不遮屏），只给未登录用户；关闭或登录后写 `cnmNudge.home`，不再出现。
+- 价值时刻小卡（仅未登录）：诊断结果区、错题本页（有错题时）顶部各一张，关闭分别写 `cnmNudge.diagnose` / `cnmNudge.wrongbook`；已登录不渲染，登录成功后若正显示则立即收起。位置由页面预留 `.cnm-nudge-slot[data-nudge]`，account.js 负责填充。
+- 会话改为滚动 30 天（`api/worker.js`）：authenticate 成功时剩余有效期不足 15 天就把 `expires_at` 顺延为 now+30 天并写库，剩余充足不写库，已过期仍拒绝。响应带 `X-Session-Expires`（CORS 已暴露），account.js 据此更新本机过期时间。`tests/test_api.js` 补续期用例。
+- 两个同意勾选（服务邮件默认勾、营销邮件默认不勾）未改动。Service Worker 缓存版本 v35 → v36。新增 `tests/test_login_ux.js`，加入 CI 与 `npm test`。
+
+## 2026-11-22（首页改版）
+
+- 首屏只讲一件事：主标题「先找到真正没学会的那一步」、「开始诊断」大按钮、演示入口；桌面端右侧放一张图谱示意（点击进演示）。原来罗列各学科覆盖的长段落收进学科胶囊的「展开」。
+- 数字条：知识点 / 先修关系 / 题数 / 学科，全站数字，打开页面时现算（`topics.json`、`dependencies.json` 的条数，题数取 `data/questions/index.json`，学科数取 topics 里的不同学科数），不再按学科分，也不再显示课标条目；首页不再请求 `cn-curriculum-standards.json` 和任何题目文件。
+- 学科入口收成一行胶囊（?subject= 切换，当前学科高亮），首页头部的学科切换行在首页隐藏。往下依次：本机盲区（有记录才显示）、三步、期末补漏计划、按年级进入、错题本，每段一句话。账号登录入口、统计埋点、PWA、页脚链接、SEO 标签均未改动。
+- `tests/test_home.js`、`tests/test_jmor_frontend.js` 随之更新；`scripts/screenshot.js` 的首页统计断言改为全站数字。
+
+## 2026-11-22（题库按学科拆分）
+
+- `data/questions.json`（12.5 MB，16,419 题）按学科拆成 `data/questions/<学科>.json` ×10 和 `index.json`（各科题数），由新增的 `scripts/split_questions.py` 生成并对账（总数、题 id 不丢不重、按知识点归属）。`questions.json` 保留为源数据，各 `*_build.py` 不变。
+- 诊断页、知识图谱只拉当前学科的文件；首页只读 `index.json` 取题数，不再拉任何题目。
+- Service Worker 缓存版本 v34 → v35：安装时预缓存 `index.json` 和 `math.json`，其余学科首次进入时缓存。`deploy-cf.sh` 打包拆分目录；整包 `questions.json` 作为过渡期兼容副本仍随站点发布，但页面和 sw 都不再使用。
+- 新增 `tests/test_questions_split.js`，加入 CI 与 `npm test`。
+
+## 2026-11-22（Phase 1：账号与云同步地基，免费灰度）
+
+- 新增 `api/`：Cloudflare Worker（`worker.js`）+ D1 表结构（`schema.sql`）+ `wrangler.toml`（name=math-pansgo-api，D1 binding DB）。只写代码和本地测试，未部署。接口：`POST /auth/request-code`（6 位验证码，10 分钟有效；同邮箱 60 秒冷却、每小时 5 次，同 IP 每小时 20 次；已注册与否响应一致）、`POST /auth/verify`（最多试 5 次，成功即作废；新用户记录服务邮件 / 营销邮件两类同意；发 30 天会话令牌）、`POST /auth/logout`、`GET /auth/me`、`GET /sync`、`PUT /sync/:dataset`（`base_updated_at` 不符返回 409 和云端现状）。验证码与会话令牌只存 SHA-256 哈希；CORS 白名单在 `ALLOWED_ORIGINS` 里配置，支持 `https://*.xxx.pages.dev`。发信走 `sendMail()` 抽象（Resend，`RESEND_API_KEY` 为 Worker secret）；`MAIL_DRY_RUN=1` 只写日志，仅调试用，生产必须是 `"0"`。
+- 前端：`assets/account.js`（页头「登录 / 账号」入口、邮箱验证码弹窗、会话管理）与 `assets/sync.js`（同步引擎）挂在首页、档案、错题本、期末补漏四个页面。本地优先，未登录时 sync.js 不挂钩子、不请求网络。同步 `cnmChildren.v1`、`cnmChildren.records.v1`、`cnmWrong.v1`、`cnmFinals.v1`：登录后拉云端 → 合并 → 写回本地 → 推上云；之后本地改动防抖 5 秒上传，409 重新拉取合并再传（最多 2 次）。合并是纯函数：档案按孩子 id、错题按 qid、诊断记录按记录 key、期末计划按整份较新者；删除靠上次同步的基线做三方推断，云端没有数据时不推断删除。
+- `assets/children.js` 编辑档案和设置学习进度时写 `updatedAt`；`finals/finals.js` 的 `savePlan` 写 `updatedAt`，供合并比较新旧。
+- 档案、错题本、期末补漏页的隐私说明改为「不登录不上传，登录（可选）后才同步」。
+- 新增 `tests/test_sync.js`（合并函数 + 两台设备的同步流程）、`tests/test_api.js`（验证码 / 限流 / CORS 纯逻辑，Worker 路由用 node:sqlite 内存库跑真实 `schema.sql`），已加入 CI 与 `npm test`。
+- Service Worker 缓存版本 v32 → v33，缓存清单加入 `assets/account.js`、`assets/sync.js`。
+
+## 2026-11-22（诊断按学习进度出题，#56）
+
+- 诊断开始页新增「学习进度」：上学期 / 下学期 / 已学完全年。默认按月份预选（9–1 月上学期，2–7 月下学期，8 月已学完全年），手动改动存进当前孩子的档案（没选孩子时存本机设置），只在同一学期内有效，过了学期回到按月份的默认值。
+- 选「上学期」时，整年级、整章和 URL 的 `grade` / `volume` / `chapter` 入口不再选本年级下册的知识点（还没学，不判薄弱，也不进学习路径）；低年级下册、semester 为「全」的点照常。沿先修边回溯不经过这个过滤。单点「选为目标」和 `target=` 是点名要测的，不过滤。URL 可加 `progress=上|下|全` 覆盖。
+- 引擎新增 `filterByProgress`、`defaultProgress`、`termKey`；`assets/children.js` 新增 `setProgress`，档案备份校验认 `progress` 字段。
+- Service Worker 缓存版本 v31 → v32。
+
+## 2026-11-20（薄弱科目补强：地理、生物、历史高中段与历史先修边）
+
+- 2026-11-20（高中地理）：按人教版（2019）补建必修第一册、必修第二册，选择性必修 1《自然地理基础》、选择性必修 2《区域发展》、选择性必修 3《资源、环境与国家安全》。新 ID `cng_h001`–`cng_h119`，119 点（必修一 33、必修二 22、选必一 30、选必二 16、选必三 18），476 题（数值题 12），先修边 226 条（hard 150，soft 76，连到初中地理 36 条，1.90 条/点；初中段 1.29）。课标 29 条（`cgs-hs-2017:`，对象 `geography_senior`）。新增 `domain`：自然地理基础、人文地理基础、区域发展、资源环境与国家安全。目录依据教师之家 2019 版必修两册目录与中学课本网「2019年审定人教版」选必三册目录，核对日期 2026-11-20，非官方阅读器核对，见 `docs/geography-hs-catalog-20261119.md`。
+- 2026-11-20（高中生物学）：按人教版（2019）补建必修 1《分子与细胞》、必修 2《遗传与进化》，选择性必修 1《稳态与调节》、选择性必修 2《生物与环境》、选择性必修 3《生物技术与工程》。新 ID `cnb_h001`–`cnb_h135`，135 点（必修一 35、必修二 29、选必一 28、选必二 20、选必三 23），540 题（数值题 48），先修边 253 条（hard 182，soft 71，连到初中生物 31 条，1.87 条/点；初中段 1.35）。课标 34 条（`cbs-hs-2017:`，对象 `biology_senior`）。新增 `domain`：分子与细胞、稳态与调节、生物技术与工程（「遗传与进化」「生物与环境」与初中同名共用）。目录来源同上，见 `docs/biology-hs-catalog-20261119.md`。
+- 2026-11-20（高中历史）：按统编版补建《中外历史纲要（上）》《中外历史纲要（下）》和选择性必修 1《国家制度与社会治理》、2《经济与社会生活》、3《文化交流与传播》，目录用当前流通的修订本（必修一 11 个单元 30 课，与 2019 年首印审定稿的 10 个单元 29 课不同，差异见 `docs/history-hs-catalog-20261119.md`）。新 ID `cnh_h001`–`cnh_h120`，120 点（必修一 38、必修二 25、选必一 22、选必二 19、选必三 16），480 题（数值题 3），先修边 300 条（hard 217，soft 83，连到初中历史 96 条，2.50 条/点）。课标 34 条（`chs-hs-2017:`，对象 `history_senior`）。新增 `domain`：国家制度与社会治理、经济与社会生活、文化交流与传播；必修沿用六个时代 `domain`。
+- 2026-11-20（初中历史先修边）：初中历史先修边由 141 条补到 213 条（hard 24 → 36，soft 117 → 177），密度 1.05 → 1.59 条/点。新增 72 条是跨课、跨单元、跨册的真实依赖（如辛亥革命与五四运动、洋务运动与戊戌变法、十月革命与苏联建设、一战与凡尔赛体系、冷战与东欧剧变），写在 `scripts/his_edges.py` 的 `extra(...)`，在传递约简之后写入（否则会被课序软边链约简掉）。拿不准的不连：初拟 81 条，审定时删去 9 条关系偏弱的（偏对照类的世界史与中国史边）。`scripts/his_build.py` 重建会带上这批边；在已有数据上增量写入用 `scripts/his_extra_edges.py`。
+- 2026-11-20（构建）：新增 `scripts/senior_lib.py`、`scripts/senior_build.py`，高中地理、生物、历史共用；各科入口 `scripts/{geo,bio,his}_hs_build.py` 只重写自己的 `_h` 点、题目、边和 `-hs-2017:` 课标，初中点与其他学科原样保留；`SENIOR_PARTIAL=1` 只编译已登记内容，供分册开发。`geo_build.py`、`bio_build.py`、`his_build.py` 改为只替换 `_j` 点，保留高中点及其连到初中的先修边和高中课标；重建顺序是先初中、后高中。`scripts/validate.py` 新增三科的高中 `domain`、`grade` 10–14、`semester` 上、`-hs-2017` 课标编号与课标对象的校验。
+- 2026-11-20（前端）：诊断页、知识图谱、首页、期末补漏计划都认三科的高中册次（必修一至选必三）：诊断页学段增加「高中」、年级标签增加五册；知识图谱年级下拉、册名、领域顺序、`grade=10`–`14` 参数；首页三科各显示五张高中卡片。`diagnose/engine.js` 的章节解析认高中历史的「第×单元 … 第N课」格式。选择题按原文输入时先做精确匹配，再做规范化匹配，因为基因型 Dd 与 dd 只差大小写。知识点静态页的年级文字：章节以「必修」「选必」开头的，改用该首词（原来物理必修三写成高三）。
+- 2026-11-20（测试）：新增 `tests/test_senior_batch.js`（高中三科点数范围、每点 4 题且 q1 与诊断题对齐、课标引用、边无悬空无重复无环、先修方向、密度、整册诊断范围，以及初中历史边密度 ≥ 1.4），并加入 CI 与 `npm test`。`tests/test_data_patch_batch.js` 的全站点数由 3550 改为 3924。
+- 全站知识点 3550 → 3924（地理 59 → 178，生物 66 → 201，历史 134 → 254），先修边 5329 → 6180，题目 14347 → 15843。
+- Service Worker 缓存版本 v29 → v30。
+- 题目审校：三科内容由多位作者分册写成，再由独立审校逐点复核事实、答案唯一性和重复题干，并把「正确选项最长」的比例压低（历史 70% → 35%，生物 67% → 26%）。仍属公开转述，没有逐页核对纸质课本或教育部课标 PDF；各目录文档里标了存疑点。
+- 已用 `scripts/deploy-cf.sh` 部署到 Cloudflare Pages（math.pansgo.com）：线上知识点 3924，sitemap 含三科全部 374 个新知识点页，抽查 `/kp/cng_h056`、`/kp/cnb_h065`、`/kp/cnh_h064` 返回 200，`sw.js` 为 v30。仅本地提交，未推送 GitHub。
+
+## 2026-11-19（数据修补批：科学锚定修正、两道单题与历史诊断题量）
+
+- 2026-11-19（Issue 42）：按教科版官方目录，把 11-10 保留的 7 个无同名课概念节点并入或删除。并入 2 个：「磁铁的两极」并入三下「磁极与方向」，「化石是怎样形成的」并入二下「挖掘恐龙“化石”」。删除 5 个：「植物的根、茎、叶」「物体是用什么做的」「动物的身体特征」「牢固的结构」「磁铁在生活中的应用」。旧编号 `cns_p007`、`cns_p023`、`cns_p029`、`cns_p037`、`cns_p053`、`cns_p058`、`cns_p060` 不再占用，写入 `data/id-aliases.json` 跳转。指向它们的硬先修改挂：茎和叶 ← 观察植物，古代生物的多样性 ← 挖掘恐龙“化石”，利用磁铁辨别方向 ← 比较力量的大小，磁极与方向 ← 利用磁铁辨别方向，建造塔台 ← 建造小房子。「让小车动起来」描述和第 3、4 题改为磁铁隔着距离吸动小车、离得越近吸引力越大。动物联欢会（扮演活动）、观察云（三上 U1 第 6 课，不依赖水珠）、二下「玩磁铁」课序（磁铁能吸引什么→比较力量的大小→让小车动起来→隔物吸铁→设计钓鱼玩具→我们来钓鱼）在 11-10、11-12 已对齐，本次只加回归测试。科学知识点 269 → 262，全站 3557 → 3550；科学先修边 337 → 329，题目 1076 → 1048。
+- 2026-11-19（构建）：`scripts/sci_build.py` 改为把科学条目原位替换回 `topics.json` / `dependencies.json` / `questions.json` / 课标文件，不再挪到文件末尾，也不再把 `questions.json` 写成单行，重跑后其他学科的行不会变；每册知识点数下限由 15 改为 12（一、二年级官方每册只有 13 课上下）。
+- 2026-11-19（Issue 53）：`cnm_p268_q3` 题干问了两件事（每份几个、还剩几个），答案只有 48。改为答案「6，48」，题干末尾加「（依次作答，用逗号隔开）」，判题按顺序逐项比较。`data/_qbatches/primary_g2.json` 同步。
+- 2026-11-19（Issue 54）：`cnm_h117_q3` 原题干「性质定理里，交线有几条？」缺条件。补成「直线 a 平行于平面 α，过 a 的平面 β 与平面 α 相交于直线 b……交线有几条？」，答案仍是 1，解析补上 a 平行于 b。`data/_qbatches/high.json` 同步。
+- 2026-11-19（Issue 34）：先复现再定位。用 d3e2dac 之前的 `diagnose/engine.js` 跑「历史七上整体诊断、全答对」，3 题就结束（科学三上同样 3 题，数学七上 40 题）。根因是筛查模式答对后沿 hard 与 soft 两种先修边推断整条链掌握，历史、科学的 soft 链长、hard 链短，末点连对 3 题就把整册标成掌握。11-07 的 d3e2dac 已改为筛查只沿 hard 先修推断，线上 `engine.js` 已含该修复；当前 HEAD 上历史七上至九下全答对、全答错、混合作答都跑满 40 题，与数学、科学一致，引擎本次不改。「3 题结束」仍会出现在单个知识点诊断：连续答对 3 题即判掌握并推断先修，所有学科一致。为此结果页对「单点诊断不到 8 题就结束」加了说明和「去做整体诊断」入口。`tests/test_data_patch_batch.js` 新增历史每年级、每册跑满上限，以及各学科单点诊断题量一致的回归。
+- Service Worker 缓存版本 v28 → v29。
 
 ## 2026-11-14（高中化学：对照 ICTR 2017 年版 PDF 核课标页码）
 

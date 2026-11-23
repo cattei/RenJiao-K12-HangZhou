@@ -1,6 +1,7 @@
 /* 首页：统计、学科卡片、年级入口全部从 data/*.json 实时计算，不写死数量。
    2026-11-05：以线上 10 学科版本为基线重做视觉层，保留全部学科逻辑与本机盲区。
-   2026-11-11：并入上游的加载重试、题库失败降级、初中语文/道法年级入口与需重测状态。 */
+   2026-11-11：并入上游的加载重试、题库失败降级、初中语文/道法年级入口与需重测状态。
+   2026-11-23：并入上游高中语文/历史/地理/生物五册入口（按数据存在判断，沿用本地 push 机制）。 */
 (function () {
   'use strict';
   var raw = location.hash.replace(/^#/, '');
@@ -283,6 +284,21 @@
     var to = wantPrimaryOnly ? 6 : (wantChemistry ? 9 : (wantGeography || wantBiology ? 8 : 9));
     for (var g = from; g <= to; g++) {
       push(g <= 6 ? 'primary' : 'junior', g, CN[g] + '年级', gradeHref(g));
+    }
+    /* 上游 2026-11-23：高中语文/历史/地理/生物五册已录入，按数据存在生成入口（沿用本地 push 机制，避免空卡）。 */
+    var HS_BOOKS = {
+      chinese:   { titles: ['必修上', '必修下', '选必上', '选必中', '选必下'], prefix: '高中语文' },
+      history:   { titles: ['纲要上', '纲要下', '选必一', '选必二', '选必三'], prefix: '高中历史' },
+      geography: { titles: ['必修一', '必修二', '选必一', '选必二', '选必三'], prefix: '高中地理' },
+      biology:   { titles: ['必修一', '必修二', '选必一', '选必二', '选必三'], prefix: '高中生物' }
+    };
+    if (HS_BOOKS[subject]) {
+      var hs = HS_BOOKS[subject];
+      [10, 11, 12, 13, 14].forEach(function (g, idx) {
+        if (curTopics.some(function (topic) { return topic.grade === g; })) {
+          push('senior', g, hs.titles[idx], gradeHref(g));
+        }
+      });
     }
     if (wantChemistry) {
       /* 上游 2026-11-16：高中化学五册已录入，按数据存在与否生成高中入口（沿用本地 push 机制）。 */
